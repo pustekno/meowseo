@@ -34,8 +34,15 @@ class DB {
 
 		$table = $wpdb->prefix . 'meowseo_redirects';
 
+		// The request URL arrives without its trailing slash, but rules are
+		// usually saved with one (e.g. /blog/slug/). Match both spellings and
+		// prefer the rule stored exactly as requested.
+		$bare = rtrim( $url, '/' );
+
 		$query = $wpdb->prepare(
-			"SELECT * FROM {$table} WHERE source_url = %s AND is_active = 1 AND is_regex = 0 LIMIT 1",
+			"SELECT * FROM {$table} WHERE source_url IN (%s, %s) AND is_active = 1 AND is_regex = 0 ORDER BY source_url = %s DESC, id ASC LIMIT 1",
+			$bare,
+			$bare . '/',
 			$url
 		);
 
